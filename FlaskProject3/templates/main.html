@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌟Reborn</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+font-family:'Segoe UI','Microsoft YaHei',sans-serif;
+background:radial-gradient(circle at 30% 40%,#1e1b2b,#0b0414);
+min-height:100vh;display:flex;justify-content:center;align-items:center;
+padding:24px;color:#e9e1ff;
+}
+body::before{
+content:'';position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+width:100%;height:100%;
+background:radial-gradient(circle at 50% 50%,rgba(233,69,96,0.06),transparent 70%);
+pointer-events:none;z-index:0;
+}
+
+.lang-switch {
+position: fixed;
+top: 24px;
+right: 32px;
+display: flex;
+gap: 12px;
+z-index: 99;
+}
+.lang-btn {
+padding: 10px 22px;
+border: 2px solid rgba(255,255,255,0.25);
+background: rgba(20,15,35,0.7);
+backdrop-filter: blur(6px);
+color: #f0eaff;
+border-radius: 40px;
+font-size: 1rem;
+font-weight: 600;
+border:none;
+cursor:pointer;
+}
+.lang-btn.active {
+background: #e94560;
+border-color: #e94560;
+color: white;
+}
+
+.main-box{
+max-width:900px;width:100%;
+background:rgba(22,18,33,0.85);
+backdrop-filter:blur(12px);
+border-radius:36px;padding:40px 30px;
+border:1px solid rgba(255,220,240,0.1);
+box-shadow:0 30px 50px rgba(0,0,0,0.6);
+text-align:center;position:relative;z-index:10;
+}
+.title{
+font-size:3rem;font-weight:800;
+background:linear-gradient(135deg,#ffb3c6,#e94560,#c774ff);
+-webkit-background-clip:text;background-clip:text;color:transparent;
+margin-bottom:12px;
+}
+.sub{
+font-size:1.3rem;color:#b9a9e6;letter-spacing:3px;margin-bottom:40px;
+}
+.name-input{
+margin-bottom:40px;
+}
+.name-input label{
+display:block;font-size:1.2rem;color:#d9d0f0;margin-bottom:10px;
+}
+.name-input input{
+padding:14px 20px;width:320px;max-width:100%;
+border-radius:40px;border:2px solid rgba(255,255,255,0.25);
+background:rgba(20,15,35,0.7);color:white;font-size:1.1rem;text-align:center;
+}
+
+.btn-wrap{
+display:flex;flex-direction:column;gap:16px;max-width:340px;margin:0 auto;
+}
+.btn{
+display:block;padding:18px 0;border-radius:40px;
+font-size:1.2rem;font-weight:600;text-decoration:none;color:white;
+border:1.5px solid #6b4f8c;background:rgba(40,25,60,0.7);
+transition:0.2s;
+cursor:pointer;
+}
+.btn:hover{transform:scale(1.03);}
+.btn-start{
+background:linear-gradient(145deg,#e94560,#a62b5f);border:none;
+box-shadow:0 12px 24px rgba(233,69,96,0.3);
+}
+.btn-pvp{
+background:linear-gradient(145deg,#4a6bff,#6a4cff);border:none;
+box-shadow:0 12px 24px rgba(74,107,255,0.3);
+}
+.btn-add{background:rgba(83,52,131,0.6);}
+.btn-rank{
+background: linear-gradient(145deg, #7b4f9a, #533483);
+border:none;
+box-shadow: 0 6px 16px rgba(123,79,154,0.2);
+}
+
+.zh-text { display: block; }
+.en-text { display: none; }
+body.lang-en .zh-text { display: none; }
+body.lang-en .en-text { display: block; }
+</style>
+</head>
+
+<body>
+<div class="lang-switch">
+<button class="lang-btn active" id="zhBtn">中文</button>
+<button class="lang-btn" id="enBtn">English</button>
+</div>
+
+<div class="main-box">
+<h1 class="title zh-text">🌟 重生</h1>
+<h1 class="title en-text">🌟 Reborn</h1>
+
+<div class="sub zh-text">命运轮回</div>
+<div class="sub en-text">Multi-line Story · Destiny Cycle</div>
+
+<div class="name-input">
+<label class="zh-text">请输入你的游戏名字</label>
+<label class="en-text">Enter Your Game Name</label>
+<input type="text" id="userName" placeholder="昵称 / Your Name">
+</div>
+
+<div class="btn-wrap">
+    <button onclick="goSingle()" class="btn btn-start">
+        <span class="zh-text">🎮 单人游戏</span>
+        <span class="en-text">🎮 Single Player</span>
+    </button>
+    <button onclick="goPvp()" class="btn btn-pvp">
+        <span class="zh-text">⚡ 局域网联机</span>
+        <span class="en-text">⚡ WLAN Multiplayer</span>
+    </button>
+    <a href="/add" class="btn btn-add">
+        <span class="zh-text">✏️ 分享你的故事</span>
+        <span class="en-text">✏️ share your story</span>
+    </a>
+    <a href="/rank" class="btn btn-rank">
+        <span class="zh-text">🏆 排行榜</span>
+        <span class="en-text">🏆 Leaderboard</span>
+    </a>
+</div>
+</div>
+
+<script>
+const zh = document.getElementById('zhBtn');
+const en = document.getElementById('enBtn');
+zh.onclick = function(){
+document.body.classList.remove('lang-en');
+zh.classList.add('active');
+en.classList.remove('active');
+// 切换输入框占位符
+document.getElementById('userName').placeholder = "昵称";
+}
+en.onclick = function(){
+document.body.classList.add('lang-en');
+en.classList.add('active');
+zh.classList.remove('active');
+// 切换输入框占位符
+document.getElementById('userName').placeholder = "Your Name";
+}
+
+function goSingle() {
+    let name = document.getElementById("userName").value.trim();
+    if (!name) {
+        // 弹窗也支持中英文
+        if(document.body.classList.contains('lang-en')){
+            alert("Please enter your name!");
+        }else{
+            alert("请输入名字！");
+        }
+        return;
+    }
+    location.href = `/game?name=${encodeURIComponent(name)}`;
+}
+
+function goPvp() {
+    let name = document.getElementById("userName").value.trim();
+    if (!name) {
+        if(document.body.classList.contains('lang-en')){
+            alert("Please enter your name!");
+        }else{
+            alert("请输入名字！");
+        }
+        return;
+    }
+    location.href = `/pvp?name=${encodeURIComponent(name)}`;
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>新增题目</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: radial-gradient(circle at 30% 40%, #1e1b26, #0b0914);
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: #e9e1ff;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(233, 69, 96, 0.06), transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+            background: rgba(22, 18, 33, 0.85);
+            backdrop-filter: blur(16px);
+            border-radius: 28px;
+            padding: 50px 46px;
+            border: 1px solid rgba(255, 220, 240, 0.1);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.7);
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 32px;
+            text-align: center;
+            margin-bottom: 30px;
+            color: #ffb3c6;
+            background: linear-gradient(90deg, #ffb3c6, #e94560);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        h3 {
+            font-size: 20px;
+            margin: 36px 0 20px;
+            color: #f0d6ff;
+            text-align: center;
+        }
+
+        .form-group {
+            margin: 20px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .option-group {
+            margin: 20px 0;
+            padding: 22px;
+            border: 1px solid rgba(255, 180, 200, 0.15);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.04);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+
+        label {
+            font-size: 15px;
+            color: #e0d0ff;
+            font-weight: 500;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(26, 20, 42, 0.6);
+            color: #fff;
+            font-size: 15px;
+            transition: 0.25s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #e94560;
+            background: rgba(34, 26, 54, 0.8);
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .row input {
+            max-width: 90px;
+            text-align: center;
+        }
+
+        .error {
+            color: #ff5c7c;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 14px 22px;
+            cursor: pointer;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(145deg, #e94560, #c23a64);
+            color: white;
+            font-weight: 600;
+            font-size: 15px;
+            transition: 0.25s;
+            margin-top: 6px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(233, 69, 96, 0.35);
+        }
+
+        .btn-sm {
+            padding: 10px 14px;
+            font-size: 14px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .btn-sm:hover {
+            background: rgba(255,80,110,0.3);
+        }
+
+        .btn-submit {
+            margin-top: 10px;
+            padding: 16px 30px;
+            font-size: 16px;
+            background: linear-gradient(145deg, #ff4d72, #d43d6f);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>📝 新增剧情题目</h1>
+
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
+
+        <form method="post" id="questionForm">
+            <div class="form-group">
+                <label>阶段</label>
+                <select name="stage" required>
+                    <option value="childhood">童年 childhood</option>
+                    <option value="adolescence">青春期 adolescence</option>
+                    <option value="young_adult">青年 young_adult</option>
+                    <option value="adulthood">成年 adulthood</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>标题（中文）</label>
+                <input type="text" name="zh_title" required>
+            </div>
+
+            <div class="form-group">
+                <label>标题（英文）</label>
+                <input type="text" name="en_title" required>
+            </div>
+
+            <div class="form-group">
+                <label>剧情描述（中文）</label>
+                <textarea name="zh_desc" rows="4" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Description（EN）</label>
+                <textarea name="en_desc" rows="4" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>妈妈台词（中文）</label>
+                <textarea name="zh_mother" rows="3" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Mom's Line（EN）</label>
+                <textarea name="en_mother" rows="3" required></textarea>
+            </div>
+
+            <h3>🎯 选项设置（至少 2 个）</h3>
+            <div id="optionsContainer">
+                <div class="option-group">
+                    <label>选项中文</label>
+                    <input type="text" name="zh_opt[]" required>
+
+                    <label style="margin-top:14px">选项英文</label>
+                    <input type="text" name="en_opt[]" required>
+
+                    <div class="row" style="margin-top:14px">
+                        <label>亲密度</label><input type="number" name="aff[]" value="0">
+                        <label>尊重</label><input type="number" name="res[]" value="0">
+                        <label>恐惧</label><input type="number" name="fear[]" value="0">
+                        <label>理解</label><input type="number" name="und[]" value="0">
+                        <label>突破</label><input type="number" name="brk[]" value="0">
+                    </div>
+
+                    <button type="button" class="btn-sm" onclick="removeOpt(this)">删除此项</button>
+                </div>
+            </div>
+
+            <button type="button" onclick="addOpt()">➕ 添加选项</button>
+            <br><br>
+            <button type="submit" class="btn-submit">✅ 保存剧情</button>
+        </form>
+    </div>
+
+    <script>
+        function addOpt() {
+            const g = document.createElement("div");
+            g.className = "option-group";
+            g.innerHTML = `
+                <label>选项中文</label>
+                <input type="text" name="zh_opt[]" required>
+
+                <label style="margin-top:14px">选项英文</label>
+                <input type="text" name="en_opt[]" required>
+
+                <div class="row" style="margin-top:14px">
+                    <label>亲密度</label><input type="number" name="aff[]" value="0">
+                    <label>尊重</label><input type="number" name="res[]" value="0">
+                    <label>恐惧</label><input type="number" name="fear[]" value="0">
+                    <label>理解</label><input type="number" name="und[]" value="0">
+                    <label>突破</label><input type="number" name="brk[]" value="0">
+                </div>
+
+                <button type="button" class="btn-sm" onclick="removeOpt(this)">删除此项</button>
+            `;
+            document.getElementById("optionsContainer").appendChild(g);
+        }
+
+        function removeOpt(btn) {
+            const list = document.querySelectorAll(".option-group");
+            if (list.length <= 1) return alert("至少保留1个选项");
+            btn.parentElement.remove();
+        }
+
+        document.getElementById("questionForm").onsubmit = function() {
+            const cnt = document.querySelectorAll(".option-group").length;
+            if (cnt < 2) {
+                alert("至少需要2个选项");
+                return false;
+            }
+            return true;
+        };
+    </script>
+</body>
+</html>

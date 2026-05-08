@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🌟 重生 - 联机模式</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Helvetica Neue', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            position: relative;
+            color: #e9e1ff;
+            overflow: hidden;
+        }
+
+        .pixel-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: #1a163a;
+            overflow: hidden;
+        }
+
+        .pixel-grid {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background-image:
+                linear-gradient(rgba(200, 140, 255, 0.2) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(200, 140, 255, 0.2) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 12s linear infinite;
+        }
+
+        .pixel-glow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 35% 20%, rgba(160, 80, 255, 0.35), transparent 45%),
+                radial-gradient(circle at 75% 80%, rgba(255, 100, 180, 0.3), transparent 50%),
+                radial-gradient(circle at 10% 90%, rgba(90, 150, 255, 0.25), transparent 40%);
+            animation: glowPulse 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-50px, -50px); }
+        }
+
+        @keyframes glowPulse {
+            0% { opacity: 0.8; }
+            100% { opacity: 1; }
+        }
+
+        .meteor-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .meteor {
+            position: absolute;
+            width: 200px;
+            height: 3px;
+            background: linear-gradient(to right, transparent, currentColor);
+            border-radius: 2px;
+            transform: rotate(25deg);
+            animation: meteorFall linear infinite;
+            box-shadow: 0 0 8px currentColor;
+        }
+
+        @keyframes meteorFall {
+            0%   { transform: translate(-200px, -200px) rotate(25deg); opacity: 0; }
+            15%  { opacity: 1; }
+            85%  { opacity: 1; }
+            100% { transform: translate(100vw, 100vh) rotate(25deg); opacity: 0; }
+        }
+
+        .lang-switch {
+            position: fixed;
+            top: 24px;
+            right: 32px;
+            display: flex;
+            gap: 12px;
+            z-index: 9999;
+        }
+
+        .lang-btn {
+            padding: 10px 22px;
+            border: 2px solid rgba(255, 255, 25, 0.25);
+            background: rgba(20, 15, 35, 0.7);
+            backdrop-filter: blur(6px);
+            color: #f0eaff;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            transition: all 0.2s;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .lang-btn.active {
+            background: #e94560;
+            border-color: #e94560;
+            color: white;
+            box-shadow: 0 0 18px rgba(233, 69, 96, 0.6);
+        }
+
+        .lang-btn:hover {
+            background: #533a83;
+            border-color: #7b4f9a;
+        }
+
+        .game-container {
+            max-width: 950px;
+            width: 100%;
+            background: rgba(32, 26, 54, 0.92);
+            backdrop-filter: blur(12px);
+            border-radius: 36px;
+            box-shadow: 0 30px 50px rgba(0,0,0,0.7);
+            padding: 32px 30px;
+            min-height: 720px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(255, 140, 200, 0.2);
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            user-select: none;
+            z-index: 10;
+            overflow: hidden;
+            cursor: grab;
+        }
+
+        .screen {
+            display: none;
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 8px;
+            pointer-events: all;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .screen::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .screen::-webkit-scrollbar-thumb {
+            background: rgba(200, 140, 255, 0.4);
+            border-radius: 3px;
+        }
+
+        .title-section {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .game-title {
+            font-size: 2.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffc8e0, #ff5a8c, #d88cff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom 8px;
+        }
+
+        .game-subtitle {
+            font-size: 1.3rem;
+            color: #e0d8ff;
+            letter-spacing: 3px;
+            font-weight: 300;
+        }
+
+        .status-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px 10px;
+            background: rgba(50, 40, 80, 0.7);
+            padding: 18px 12px;
+            border-radius: 28px;
+            margin-bottom: 28px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(180, 140, 255, 0.2);
+        }
+
+        .status-item {
+            text-align: left;
+        }
+
+        .status-label {
+            display: block;
+            color: #e0d8ff;
+            font-size: 0.75rem;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-value {
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 700;
+            text-shadow: 0 0 8px rgba(255, 140, 200, 0.6);
+            display: inline-block;
+            margin-right: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-up { color: #8fffcb !important; transform: scale(1.15); }
+        .stat-down { color: #ff7a9c !important; transform: scale(0.9); }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: #3a2e58;
+            border-radius: 20px;
+            margin-top: 5px;
+        }
+
+        .progress-bar-fill {
+            height: 8px;
+            border-radius: 20px;
+            background: linear-gradient(90deg, #ff5a8c, #ffb38c);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .stage-value {
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .scene-card {
+            background: rgba(44, 34, 70, 0.85);
+            border-radius: 28px;
+            padding: 26px 24px;
+            margin-bottom: 26px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(200, 140, 255, 0.2);
+            text-align: center;
+        }
+
+        .scene-description {
+            font-size: 1.35rem;
+            color: #ffffff;
+            margin-bottom 22px;
+            line-height: 1.5;
+            font-weight: 50;
+        }
+
+        .mother-line {
+            font-size: 1.15rem;
+            color: #ffd0e8;
+            font-style: italic;
+            padding: 16px 20px;
+            background: rgba(233, 69, 96, 0.15);
+            border-radius: 24px;
+            border-left: 5px solid #ff5a8c;
+            line-height: 1.5;
+            backdrop-filter: blur(4px);
+            text-align: left;
+        }
+
+        .choices-container {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom 22px;
+        }
+
+        .choice-btn {
+            background: rgba(66, 50, 100, 0.85);
+            border: 1.5px solid rgba(180, 140, 255, 0.3);
+            border-radius: 60px;
+            padding: 16px 22px;
+            font-size: 1.05rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.25s;
+            color: #f8f0ff;
+            font-weight: 50;
+            backdrop-filter: blur(5px);
+        }
+
+        .choice-btn:hover {
+            border-color: #ff8ab3;
+            background: rgba(233, 69, 96, 0.25);
+            transform: translateX(8px);
+            box-shadow: 0 6px 14 rgba(0,0,0,0.3);
+        }
+
+        .choice-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .feedback-container {
+            background: rgba(70, 50, 110, 0.6);
+            border-radius: 24px;
+            padding: 24px;
+            margin: 20px 0 10px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(200, 140, 255, 0.25);
+        }
+
+        .btn {
+            padding: 16px 36px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+            background: #4a3a70;
+            color: white;
+            border: 1px solid rgba(200, 140, 255, 0.3);
+            margin: 10px 6px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(145deg, #ff5a8c, #d84470);
+            border: none;
+            box-shadow: 0 12px 24px rgba(233, 69, 96, 0.35);
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 20px #ff5a8c;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .progress-indicator {
+            text-align: center;
+            margin-top 22px;
+            color: #d0c0ff;
+        }
+
+        .ending-box {
+            text-align: center;
+            margin: 10px 0;
+            line-height: 1.8;
+        }
+
+        .ending-title {
+            font-size: 2.2rem;
+            color: #ff99c8;
+            margin-bottom 20px;
+        }
+
+        .ending-stats {
+            background: rgba(50, 40, 80, 0.7);
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom 20px;
+        }
+
+        .ending-stat-item {
+            margin: 8px 0;
+            font-size: 1.1rem;
+            color: #f0e4ff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .bar-container {
+            flex: 1;
+            height: 12px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.05s linear;
+            width: 0%;
+        }
+
+        .bar-aff { background: #ff64b4; }
+        .bar-res { background: #64ffb4; }
+        .bar-fear { background: #ffb464; }
+        .bar-und { background: #64b4ff; }
+        .bar-brk { background: #d464ff; }
+
+        .play-animation-btn {
+            background: linear-gradient(90deg, #a050ff, #ff64b4);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin: 20px auto;
+            display: block;
+            transition: 0.3s;
+            box-shadow: 0 0 15px rgba(160,80,255,0.4);
+        }
+
+        .play-animation-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(160,80,255,0.6);
+        }
+
+        .final-stat {
+            display: inline-block;
+            min-width: 40px;
+        }
+
+        .hidden { display: none !important; }
+
+        .online-countdown {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%,-50%);
+            font-size: 120px;
+            font-weight: bold;
+            color: #ff4477;
+            text-shadow: 0 0 30px #ff4477;
+            z-index: 9999;
+            display: none;
+        }
+
+        .stage-timer {
+            text-align: center;
+            font-size: 26px;
+            font-weight: bold;
+            color: #ff99c8;
+            margin: 10px 0;
+            text-shadow: 0 0 10px rgba(255, 153, 200, 0.6);
+        }
+
+        .player-row {
+            background: rgba(255,255,255,0.07);
+            padding: 14px 18px;
+            margin: 8px 0;
+            border-radius: 14px;
+            font-size: 1.1rem;
+        }
+
+        .player-stats {
+            display: flex;
+            gap: 10px;
+            margin-top 6px;
+            font-size: 0.95rem;
+            color: #e0d8ff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="pixel-background">
+        <div class="pixel-grid"></div>
+        <div class="pixel-glow"></div>
+    </div>
+    <div class="meteor-container" id="meteorContainer"></div>
+
+    <div class="lang-switch">
+        <button id="langZh" class="lang-btn active">中文</button>
+        <button id="langEn" class="lang-btn">English</button>
+    </div>
+
+    <div class="online-countdown" id="onlineCd">3</div>
+
+    <div class="game-container">
+        <div id="onlineRoomScreen" class="screen active">
+            <div class="title-section">
+                <div class="game-title" id="roomTitle"></div>
+            </div>
+            <div style="text-align:center; font-size:18px; margin-bottom 20px;" id="playerCountLabel">
+                当前房间人数：<span id="roomCount">0</span> 人
+            </div>
+            <div id="roomPlayerList" style="margin:30px 0;"></div>
+            <div class="button-group">
+                <button class="btn btn-primary" id="onlineReadyBtn"></button>
+            </div>
+        </div>
+
+        <div id="gameScreen" class="screen">
+            <div class="status-bar" id="statusBar"></div>
+            <div class="stage-timer" id="timeLeftLabel">剩余时间：<span id="stageTimer">10</span> 秒</div>
+            <div class="scene-card">
+                <div class="scene-description" id="sceneDesc"></div>
+                <div class="mother-line" id="motherLine"></div>
+            </div>
+            <div id="choicesContainer" class="choices-container"></div>
+            <div id="feedbackContainer" class="feedback-container hidden"></div>
+        </div>
+
+        <div id="onlineResultScreen" class="screen">
+            <div class="title-section">
+                <div class="game-title" id="stageResultTitle"></div>
+            </div>
+            <div id="onlineResultList"></div>
+            <div style="text-align:center; margin-top 30px; color:#ff99c8;" id="nextStageTip">
+                下一阶段即将开始...
+            </div>
+        </div>
+
+        <div id="onlineFinalScreen" class="screen">
+            <div class="title-section">
+                <div class="game-title" id="finalRankTitle"></div>
+            </div>
+            <div id="onlineFinalList"></div>
+            <div class="button-group">
+                <button class="btn btn-primary" id="backHomeBtn" onclick="location.href='/'"></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const meteorColors = ["#ff4444","#ffdd44","#4488ff","#44dd88","#44ffff","#cc44ff"];
+        let currentColorIndex = 0;
+        let currentMeteorColor = meteorColors[0];
+        setInterval(() => {
+            currentColorIndex = (currentColorIndex + 1) % meteorColors.length;
+            currentMeteorColor = meteorColors[currentColorIndex];
+        }, 10000);
+
+        const meteorContainer = document.getElementById("meteorContainer");
+        setInterval(() => {
+            const meteor = document.createElement("div");
+            meteor.classList.add("meteor");
+            meteor.style.left = Math.random() * 100 + "vw";
+            meteor.style.top = Math.random() * 70 + "vh";
+            meteor.style.animationDuration = (Math.random() * 2 + 3) + "s";
+            meteor.style.color = currentMeteorColor;
+            meteorContainer.appendChild(meteor);
+            setTimeout(() => meteor.remove(), 5000);
+        }, 220);
+
+        function getQueryParam(key) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(key) || "";
+        }
+        const userName = getQueryParam("name");
+
+        (function(){
+    "use strict";
+    const i18n = {
+        zh: {
+            gameTitle: "🌟 重生之成为孩子",
+            stageLabel: "📅 人生阶段",
+            affLabel: "❤️ 亲情亲密度",
+            resLabel: "💪 家庭尊重",
+            fearLabel: "😨 敬畏距离",
+            undLabel: "🧠 互相理解",
+            brkLabel: "🔓 心结突破",
+            motherPrefix: "妈妈：",
+            stages: {childhood: "童年孩童",adolescence: "青春叛逆",young_adult: "离家青年",adulthood: "成熟成年"},
+
+            onlineRoom: "⚡ 联机房间",
+            ready: "✅ 我已准备",
+            readyDone: "✅ 已准备",
+            notReady: "⌛ 未准备",
+            playerCount: "当前房间人数：%s 人",
+            timeLeft: "剩余时间：%s 秒",
+            stageResult: "📊 阶段结算",
+            finalRanking: "🏆 最终排名",
+            backToHome: "返回主页",
+            nextStageSoon: "下一阶段即将开始...",
+            rank: "第%s名",
+            answerCount: "答题：%s 题",
+            totalAnswer: "总答题数：%s题",
+            affectionShort: "❤️亲密度",
+            respectShort: "💪尊重",
+            fearShort: "😨敬畏",
+            understandingShort: "🧠理解",
+            breakthroughShort: "🔓突破",
+            affectionFull: "❤️ 亲密度：",
+            respectFull: "💪 尊重：",
+            fearFull: "😨 敬畏：",
+            understandingFull: "🧠 理解：",
+            breakthroughFull: "🔓 心结突破："
+        },
+        en: {
+            gameTitle: "🌟 Reborn as Her Child",
+            stageLabel: "📅 Life Stage",
+            affLabel: "❤️ Affection",
+            resLabel: "💪 Respect",
+            fearLabel: "😨 Fear",
+            undLabel: "🧠 Understanding",
+            brkLabel: "🔓 Breakthrough",
+            motherPrefix: "Mom: ",
+            stages: {childhood: "Childhood",adolescence: "Adolescence",young_adult: "Young Adult",adulthood: "Adulthood"},
+
+            onlineRoom: "⚡ Online Room",
+            ready: "✅ Ready",
+            readyDone: "✅ Ready",
+            notReady: "⌛ Not Ready",
+            playerCount: "Players: %s",
+            timeLeft: "Time Left: %s s",
+            stageResult: "📊 Stage Result",
+            finalRanking: "🏆 Final Ranking",
+            backToHome: "Back to Home",
+            nextStageSoon: "Next stage starting soon...",
+            rank: "Rank %s",
+            answerCount: "Answered: %s",
+            totalAnswer: "Total: %s",
+            affectionShort: "❤️Affection",
+            respectShort: "💪Respect",
+            fearShort: "😨Fear",
+            understandingShort: "🧠Understanding",
+            breakthroughShort: "🔓Breakthrough",
+            affectionFull: "❤️ Affection: ",
+            respectFull: "💪 Respect: ",
+            fearFull: "😨 Fear: ",
+            understandingFull: "🧠 Understanding: ",
+            breakthroughFull: "🔓 Breakthrough: "
+        }
+    };
+
+    const STAGE_MAP = ["childhood", "adolescence", "young_adult", "adulthood"];
+    const scenarios = {{ scenarios | tojson | safe }};
+    let currentLang = "zh";
+    let state = {affection:30, respect:40, fear:60, understanding:20, breakthrough:0, stage:"childhood"};
+    let usedScenes = {childhood: [], adolescence: [], young_adult: [], adulthood: []};
+    let currentScene = null;
+    let lastSyncPhase = "";
+    let lastServerStage = -1;
+    let stageTimer = null;
+    let timeLeft = 10;
+    let canChoose = true;
+
+    function txt(key) {
+        return i18n[currentLang][key];
+    }
+
+    function updateAllStaticText() {
+        document.getElementById("roomTitle").innerText = txt("onlineRoom");
+        document.getElementById("stageResultTitle").innerText = txt("stageResult");
+        document.getElementById("finalRankTitle").innerText = txt("finalRanking");
+        document.getElementById("onlineReadyBtn").innerText = txt("ready");
+        document.getElementById("backHomeBtn").innerText = txt("backToHome");
+        document.getElementById("nextStageTip").innerText = txt("nextStageSoon");
+
+        const count = document.getElementById("roomCount").innerText;
+        document.getElementById("playerCountLabel").innerHTML = txt("playerCount").replace("%s", `<span id="roomCount">${count}</span>`);
+        updateTimerText();
+    }
+
+    function updateTimerText() {
+        document.getElementById("timeLeftLabel").innerHTML = txt("timeLeft").replace("%s", `<span id="stageTimer">${timeLeft}</span>`);
+    }
+
+    function shuffleArray(arr) {
+        const newArr = [...arr];
+        for (let i = newArr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
+        }
+        return newArr;
+    }
+
+    function renderStatus() {
+        const t = i18n[currentLang];
+        document.getElementById("statusBar").innerHTML = `
+            <div class="status-item"><div class="status-label">${t.stageLabel}</div><span class="stage-value">${t.stages[state.stage]}</span></div>
+            <div class="status-item"><div class="status-label">${t.affLabel}</div><span class="status-value">${state.affection}</span><div class="progress-bar-container"><div class="progress-bar-fill" style="width:${Math.min(100, (state.affection / 300) * 100)}%"></div></div></div>
+            <div class="status-item"><div class="status-label">${t.resLabel}</div><span class="status-value">${state.respect}</span><div class="progress-bar-container"><div class="progress-bar-fill" style="width:${Math.min(100, (state.respect / 300) * 100)}%"></div></div></div>
+            <div class="status-item"><div class="status-label">${t.fearLabel}</div><span class="status-value">${state.fear}</span><div class="progress-bar-container"><div class="progress-bar-fill" style="width:${Math.min(100, (state.fear / 300) * 100)}%"></div></div></div>
+            <div class="status-item"><div class="status-label">${t.undLabel}</div><span class="status-value">${state.understanding}</span><div class="progress-bar-container"><div class="progress-bar-fill" style="width:${Math.min(100, (state.understanding / 300) * 100)}%"></div></div></div>
+            <div class="status-item"><div class="status-label">${t.brkLabel}</div><span class="status-value">${state.breakthrough}</span><div class="progress-bar-container"><div class="progress-bar-fill" style="width:${Math.min(100, (state.breakthrough * 10 / 300) * 100)}%"></div></div></div>
+        `;
+    }
+
+    function renderScene() {
+        if (!currentScene) return;
+        document.getElementById("sceneDesc").innerText = currentScene[currentLang].desc;
+        document.getElementById("motherLine").innerText = txt("motherPrefix") + (currentScene[currentLang].mother || "");
+        const cont = document.getElementById("choicesContainer");
+        cont.innerHTML = "";
+        const shuffledChoices = shuffleArray(currentScene[currentLang].choices);
+        shuffledChoices.forEach((ch) => {
+            const b = document.createElement("button");
+            b.className = "choice-btn";
+            b.innerText = ch.text;
+            b.onclick = () => chooseByEffect(ch.eff);
+            cont.appendChild(b);
+        });
+        document.getElementById("feedbackContainer").classList.add("hidden");
+    }
+
+    function chooseByEffect(eff) {
+        if (!canChoose) return;
+        canChoose = false;
+        state.affection += eff.affection || 0;
+        state.respect += eff.respect || 0;
+        state.fear += eff.fear || 0;
+        state.understanding += eff.understanding || 0;
+        state.breakthrough += eff.breakthrough || 0;
+        fetch(`/pvp/choose?name=${userName}&aff=${eff.affection||0}&res=${eff.respect||0}&fear=${eff.fear||0}&und=${eff.understanding||0}&brk=${eff.breakthrough||0}`);
+        usedScenes[state.stage].push(currentScene);
+        loadScene();
+        renderStatus();
+        setTimeout(() => { canChoose = true; }, 200);
+    }
+
+    function loadScene() {
+        const all = scenarios.filter(s => s.stage.trim() === state.stage.trim());
+        let available = all.filter(s=>!usedScenes[state.stage].includes(s));
+        if(available.length===0){ available = all; }
+        currentScene = available[Math.floor(Math.random() * available.length)];
+        renderScene();
+    }
+
+    function showScreen(id) {
+        document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+        document.getElementById(id).classList.add("active");
+    }
+
+    function setLang(lang) {
+        currentLang = lang;
+        document.getElementById("langZh").classList.toggle("active",lang==="zh");
+        document.getElementById("langEn").classList.toggle("active",lang==="en");
+        updateAllStaticText();
+        renderStatus();
+        if(currentScene) renderScene();
+    }
+
+    function startStageTimer() {
+        clearInterval(stageTimer);
+        timeLeft = 10;
+        updateTimerText();
+        stageTimer = setInterval(() => {
+            timeLeft--;
+            updateTimerText();
+            if (timeLeft <= 0) clearInterval(stageTimer);
+        }, 1000);
+    }
+
+    document.getElementById("onlineReadyBtn").onclick = () => {
+        document.getElementById("onlineReadyBtn").innerText = txt("readyDone");
+        document.getElementById("onlineReadyBtn").disabled = true;
+        fetch(`/pvp/ready?name=${userName}`);
+    };
+
+    function leaveRoom() {
+        if (userName) {
+            navigator.sendBeacon(`/pvp/leave?name=${encodeURIComponent(userName)}`);
+        }
+    }
+    window.addEventListener('beforeunload', leaveRoom);
+    window.addEventListener('unload', leaveRoom);
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) leaveRoom();
+    });
+
+    function syncOnline() {
+        fetch("/pvp/sync").then(r=>r.json()).then(d=>{
+            const cnt = Object.keys(d.players || {}).length;
+            document.getElementById("roomCount").innerText = cnt;
+
+            let plHtml = "";
+            for(let n in d.players) {
+                const status = d.players[n].ready ? txt("readyDone") : txt("notReady");
+                plHtml += `<div class="player-row">${n} ${status}</div>`;
+            }
+            document.getElementById("roomPlayerList").innerHTML = plHtml;
+
+            if(d.countdown>0){
+                document.getElementById("onlineCd").style.display="block";
+                document.getElementById("onlineCd").innerText=d.countdown;
+            }else{
+                document.getElementById("onlineCd").style.display="none";
+            }
+
+            const serverStage = d.stage || 0;
+            if(serverStage !== lastServerStage){
+                state.stage = STAGE_MAP[serverStage] || "childhood";
+                usedScenes = {childhood:[], adolescence:[], young_adult:[], adulthood:[]};
+                lastServerStage = serverStage;
+            }
+
+            if(d.phase === "playing" && lastSyncPhase!=="playing"){
+                showScreen("gameScreen");
+                // ========== 不清零，分数永久累计 ==========
+                state.stage = STAGE_MAP[serverStage];
+                usedScenes = {childhood:[], adolescence:[], young_adult:[], adulthood:[]};
+                loadScene(); renderStatus(); startStageTimer();
+            }
+
+            if(d.phase === "stage_result"){
+                showScreen("onlineResultScreen");
+                let list = "";
+                const sortedPlayers = Object.entries(d.players).sort((a,b)=>b[1].affection - a[1].affection);
+                sortedPlayers.forEach(([n,p],idx)=>{
+                    list += `<div class="player-row">
+                        ${txt("rank").replace("%s", idx+1)}：${n} | ${txt("answerCount").replace("%s", p.answered || 0)}<br>
+                        ${txt("affectionShort")}${p.affection}
+                        ${txt("respectShort")}${p.respect}
+                        ${txt("fearShort")}${p.fear}
+                        ${txt("understandingShort")}${p.understanding}
+                        ${txt("breakthroughShort")}${p.breakthrough}
+                    </div>`;
+                });
+                document.getElementById("onlineResultList").innerHTML = list;
+            }
+
+            if(d.phase === "final_ranking"){
+                showScreen("onlineFinalScreen");
+                const arr = Object.entries(d.players).sort((a,b)=>b[1].affection - a[1].affection);
+                let list = "";
+                arr.forEach(([n,p],i)=>{
+                    list += `
+                    <div class="player-row">
+                        <div style="font-weight:bold; margin-bottom:6px;">
+                            ${txt("rank").replace("%s", i+1)}：${n} | ${txt("totalAnswer").replace("%s", p.answered || 0)}
+                        </div>
+                        <div class="ending-stats">
+                            <div class="ending-stat-item">${txt("affectionFull")}${p.affection}<div class="bar-container"><div class="bar-fill bar-aff" style="width:${(p.affection / 300) * 100}%"></div></div></div>
+                            <div class="ending-stat-item">${txt("respectFull")}${p.respect}<div class="bar-container"><div class="bar-fill bar-res" style="width:${(p.respect / 300) * 100}%"></div></div></div>
+                            <div class="ending-stat-item">${txt("fearFull")}${p.fear}<div class="bar-container"><div class="bar-fill bar-fear" style="width:${(p.fear / 300) * 100}%"></div></div></div>
+                            <div class="ending-stat-item">${txt("understandingFull")}${p.understanding}<div class="bar-container"><div class="bar-fill bar-und" style="width:${(p.understanding / 300) * 100}%"></div></div></div>
+                            <div class="ending-stat-item">${txt("breakthroughFull")}${p.breakthrough}<div class="bar-container"><div class="bar-fill bar-brk" style="width:${(p.breakthrough * 10 / 300) * 100}%"></div></div></div>
+                        </div>
+                    </div>`;
+                });
+                document.getElementById("onlineFinalList").innerHTML = list;
+            }
+            lastSyncPhase = d.phase;
+        });
+    }
+
+    window.onload = function(){
+        updateAllStaticText();
+        renderStatus();
+        document.getElementById("langZh").onclick = ()=>setLang("zh");
+        document.getElementById("langEn").onclick = ()=>setLang("en");
+        setInterval(syncOnline, 400);
+    }
+})();
+    </script>
+</body>
+</html>

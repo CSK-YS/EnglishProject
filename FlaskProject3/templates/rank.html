@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏆 家庭关系排行榜</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: radial-gradient(circle at 30% 40%, #1e1b2b, #0b0914);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 30px 20px;
+            color: #e9e1ff;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(22, 18, 33, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 36px;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.6);
+            padding: 40px 30px;
+            border: 1px solid rgba(255, 220, 240, 0.1);
+        }
+
+        .lang-switch {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .lang-btn {
+            padding: 9px 20px;
+            margin: 0 8px;
+            border-radius: 30px;
+            border: none;
+            background: rgba(233, 69, 96, 0.25);
+            color: #fff;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: all 0.25s ease;
+        }
+
+        .lang-btn.active {
+            background: #e94560;
+            box-shadow: 0 0 12px rgba(233,69,96,0.5);
+        }
+
+        .page-title {
+            text-align: center;
+            font-size: 2.4rem;
+            background: linear-gradient(135deg, #ffb3c6, #e94560, #c774ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .page-desc {
+            text-align: center;
+            color: #b9a9e6;
+            margin-bottom: 40px;
+            font-size: 1.1rem;
+        }
+
+        .rank-section {
+            margin-bottom: 50px;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            color: #ff9eb2;
+            margin-bottom: 20px;
+            padding-left: 10px;
+            border-left: 5px solid #e94560;
+        }
+
+        .top3 {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .top-card {
+            flex: 1;
+            min-width: 200px;
+            background: rgba(30, 20, 50, 0.7);
+            border-radius: 20px;
+            padding: 24px 20px;
+            text-align: center;
+            border: 1px solid #5e4683;
+            position: relative;
+        }
+
+        .top-1 {
+            border: 2px solid #ffd76f;
+            background: rgba(255, 215, 111, 0.08);
+        }
+
+        .top-2 {
+            border: 2px solid #d0d0d0;
+            background: rgba(208, 208, 208, 0.08);
+        }
+
+        .top-3 {
+            border: 2px solid #e5a868;
+            background: rgba(229, 168, 104, 0.08);
+        }
+
+        .top-rank {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 12px 0 6px;
+            color: #fff;
+        }
+
+        .value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #6fef9f;
+        }
+
+        .full-list {
+            background: rgba(12, 8, 22, 0.5);
+            border-radius: 20px;
+            padding: 20px;
+            max-height: 380px;
+            overflow-y: auto;
+        }
+
+        .list-head, .list-item {
+            display: grid;
+            grid-template-columns: 60px 1fr 100px;
+            padding: 14px 18px;
+            align-items: center;
+            border-radius: 12px;
+        }
+
+        .list-head {
+            color: #cbbef0;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .list-item {
+            background: rgba(255, 255, 255, 0.03);
+            margin-bottom: 6px;
+            color: #e9e1ff;
+        }
+
+        .list-item:hover {
+            background: rgba(233, 69, 96, 0.15);
+        }
+
+        .r-num {
+            font-weight: bold;
+            color: #ffb3c6;
+        }
+
+        .back-btn {
+            display: block;
+            margin: 20px auto 0;
+            padding: 16px 40px;
+            font-size: 1.1rem;
+            border-radius: 60px;
+            background: linear-gradient(145deg, #e94560, #a62b5f);
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 20px #e94560;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+        }
+
+        /* 默认只显示中文 */
+        .lang-en { display: none; }
+        .lang-zh { display: block; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 语言切换按钮 -->
+        <div class="lang-switch">
+            <button class="lang-btn active" onclick="switchLang('zh')">中文</button>
+            <button class="lang-btn" onclick="switchLang('en')">English</button>
+        </div>
+
+        <!-- 标题 -->
+        <h1 class="page-title lang-zh">🏆 家庭关系排行榜</h1>
+        <h1 class="page-title lang-en">🏆 Family Relationship Leaderboard</h1>
+
+        <p class="page-desc lang-zh">每人只显示最佳成绩 · 敬畏距离越低越好</p>
+        <p class="page-desc lang-en">Only personal best score · Lower fear score = Better relationship</p>
+
+        <!-- 亲情亲密度 -->
+        <div class="rank-section">
+            <h2 class="section-title lang-zh">❤️ 亲情亲密度（越高越好）</h2>
+            <h2 class="section-title lang-en">❤️ Affection (Higher = Better)</h2>
+            <div class="top3">
+                {% for u in ranks.aff[:3] %}
+                <div class="top-card top-{{loop.index}}">
+                    <div class="top-rank">{{loop.index}}</div>
+                    <div class="name">{{u.name}}</div>
+                    <div class="value">{{u.aff}}</div>
+                </div>
+                {% else %}
+                <div class="empty lang-zh">暂无成绩</div>
+                <div class="empty lang-en">No records yet</div>
+                {% endfor %}
+            </div>
+            <div class="full-list">
+                <div class="list-head">
+                    <div class="lang-zh">排名</div>
+                    <div class="lang-en">Rank</div>
+                    <div class="lang-zh">名字</div>
+                    <div class="lang-en">Player</div>
+                    <div class="lang-zh">数值</div>
+                    <div class="lang-en">Score</div>
+                </div>
+                {% for u in ranks.aff %}
+                <div class="list-item">
+                    <div class="r-num">{{loop.index}}</div>
+                    <div>{{u.name}}</div>
+                    <div>{{u.aff}}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- 家庭尊重 -->
+        <div class="rank-section">
+            <h2 class="section-title lang-zh">💪 家庭尊重（越高越好）</h2>
+            <h2 class="section-title lang-en">💪 Family Respect (Higher = Better)</h2>
+            <div class="top3">
+                {% for u in ranks.res[:3] %}
+                <div class="top-card top-{{loop.index}}">
+                    <div class="top-rank">{{loop.index}}</div>
+                    <div class="name">{{u.name}}</div>
+                    <div class="value">{{u.res}}</div>
+                </div>
+                {% else %}
+                <div class="empty lang-zh">暂无成绩</div>
+                <div class="empty lang-en">No records yet</div>
+                {% endfor %}
+            </div>
+            <div class="full-list">
+                <div class="list-head">
+                    <div class="lang-zh">排名</div>
+                    <div class="lang-en">Rank</div>
+                    <div class="lang-zh">名字</div>
+                    <div class="lang-en">Player</div>
+                    <div class="lang-zh">数值</div>
+                    <div class="lang-en">Score</div>
+                </div>
+                {% for u in ranks.res %}
+                <div class="list-item">
+                    <div class="r-num">{{loop.index}}</div>
+                    <div>{{u.name}}</div>
+                    <div>{{u.res}}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- 敬畏距离 -->
+        <div class="rank-section">
+            <h2 class="section-title lang-zh">😨 敬畏距离（越低越好）</h2>
+            <h2 class="section-title lang-en">😨 Fear Distance (Lower = Better)</h2>
+            <div class="top3">
+                {% for u in ranks.fear[:3] %}
+                <div class="top-card top-{{loop.index}}">
+                    <div class="top-rank">{{loop.index}}</div>
+                    <div class="name">{{u.name}}</div>
+                    <div class="value">{{u.fear}}</div>
+                </div>
+                {% else %}
+                <div class="empty lang-zh">暂无成绩</div>
+                <div class="empty lang-en">No records yet</div>
+                {% endfor %}
+            </div>
+            <div class="full-list">
+                <div class="list-head">
+                    <div class="lang-zh">排名</div>
+                    <div class="lang-en">Rank</div>
+                    <div class="lang-zh">名字</div>
+                    <div class="lang-en">Player</div>
+                    <div class="lang-zh">数值</div>
+                    <div class="lang-en">Score</div>
+                </div>
+                {% for u in ranks.fear %}
+                <div class="list-item">
+                    <div class="r-num">{{loop.index}}</div>
+                    <div>{{u.name}}</div>
+                    <div>{{u.fear}}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- 互相理解 -->
+        <div class="rank-section">
+            <h2 class="section-title lang-zh">🧠 互相理解（越高越好）</h2>
+            <h2 class="section-title lang-en">🧠 Mutual Understanding (Higher = Better)</h2>
+            <div class="top3">
+                {% for u in ranks.und[:3] %}
+                <div class="top-card top-{{loop.index}}">
+                    <div class="top-rank">{{loop.index}}</div>
+                    <div class="name">{{u.name}}</div>
+                    <div class="value">{{u.und}}</div>
+                </div>
+                {% else %}
+                <div class="empty lang-zh">暂无成绩</div>
+                <div class="empty lang-en">No records yet</div>
+                {% endfor %}
+            </div>
+            <div class="full-list">
+                <div class="list-head">
+                    <div class="lang-zh">排名</div>
+                    <div class="lang-en">Rank</div>
+                    <div class="lang-zh">名字</div>
+                    <div class="lang-en">Player</div>
+                    <div class="lang-zh">数值</div>
+                    <div class="lang-en">Score</div>
+                </div>
+                {% for u in ranks.und %}
+                <div class="list-item">
+                    <div class="r-num">{{loop.index}}</div>
+                    <div>{{u.name}}</div>
+                    <div>{{u.und}}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- 心结突破 -->
+        <div class="rank-section">
+            <h2 class="section-title lang-zh">🔓 心结突破（越高越好）</h2>
+            <h2 class="section-title lang-en">🔓 Heart Breakthrough (Higher = Better)</h2>
+            <div class="top3">
+                {% for u in ranks.brk[:3] %}
+                <div class="top-card top-{{loop.index}}">
+                    <div class="top-rank">{{loop.index}}</div>
+                    <div class="name">{{u.name}}</div>
+                    <div class="value">{{u.brk}}</div>
+                </div>
+                {% else %}
+                <div class="empty lang-zh">暂无成绩</div>
+                <div class="empty lang-en">No records yet</div>
+                {% endfor %}
+            </div>
+            <div class="full-list">
+                <div class="list-head">
+                    <div class="lang-zh">排名</div>
+                    <div class="lang-en">Rank</div>
+                    <div class="lang-zh">名字</div>
+                    <div class="lang-en">Player</div>
+                    <div class="lang-zh">数值</div>
+                    <div class="lang-en">Score</div>
+                </div>
+                {% for u in ranks.brk %}
+                <div class="list-item">
+                    <div class="r-num">{{loop.index}}</div>
+                    <div>{{u.name}}</div>
+                    <div>{{u.brk}}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <button class="back-btn" onclick="location.href='/'">
+            <span class="lang-zh">🔙 返回主页</span>
+            <span class="lang-en">🔙 Back To Homepage</span>
+        </button>
+    </div>
+
+    <script>
+        function switchLang(lang) {
+            // 切换按钮选中样式
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // 只显示对应语言，完全隐藏另一种
+            document.querySelectorAll('.lang-zh').forEach(el => {
+                el.style.display = lang === 'zh' ? 'block' : 'none';
+            });
+            document.querySelectorAll('.lang-en').forEach(el => {
+                el.style.display = lang === 'en' ? 'block' : 'none';
+            });
+        }
+    </script>
+</body>
+</html>

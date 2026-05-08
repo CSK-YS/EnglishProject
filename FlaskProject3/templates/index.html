@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🌟 Reborn</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Helvetica Neue', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            position: relative;
+            color: #e9e1ff;
+            overflow: hidden;
+        }
+
+        .pixel-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: #1a163a;
+            overflow: hidden;
+        }
+
+        .pixel-grid {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background-image:
+                linear-gradient(rgba(200, 140, 255, 0.2) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(200, 140, 255, 0.2) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 12s linear infinite;
+        }
+
+        .pixel-glow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 35% 20%, rgba(160, 80, 255, 0.35), transparent 45%),
+                radial-gradient(circle at 75% 80%, rgba(255, 100, 180, 0.3), transparent 50%),
+                radial-gradient(circle at 10% 90%, rgba(90, 150, 255, 0.25), transparent 40%);
+            animation: glowPulse 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-50px, -50px); }
+        }
+
+        @keyframes glowPulse {
+            0% { opacity: 0.8; }
+            100% { opacity: 1; }
+        }
+
+        .meteor-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .meteor {
+            position: absolute;
+            width: 200px;
+            height: 3px;
+            background: linear-gradient(to right, transparent, currentColor);
+            border-radius: 2px;
+            transform: rotate(25deg);
+            animation: meteorFall linear infinite;
+            box-shadow: 0 0 8px currentColor;
+        }
+
+        @keyframes meteorFall {
+            0%   { transform: translate(-200px, -200px) rotate(25deg); opacity: 0; }
+            15%  { opacity: 1; }
+            85%  { opacity: 1; }
+            100% { transform: translate(100vw, 100vh) rotate(25deg); opacity: 0; }
+        }
+
+        .lang-switch {
+            position: fixed;
+            top: 24px;
+            right: 32px;
+            display: flex;
+            gap: 12px;
+            z-index: 9999;
+        }
+
+        .lang-btn {
+            padding: 10px 22px;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            background: rgba(20, 15, 35, 0.7);
+            backdrop-filter: blur(6px);
+            color: #f0eaff;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            transition: all 0.2s;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .lang-btn.active {
+            background: #e94560;
+            border-color: #e94560;
+            color: white;
+            box-shadow: 0 0 18px rgba(233, 69, 96, 0.6);
+        }
+
+        .lang-btn:hover {
+            background: #533a83;
+            border-color: #7b4f9a;
+        }
+
+        .game-container {
+            max-width: 950px;
+            width: 100%;
+            background: rgba(32, 26, 54, 0.92);
+            backdrop-filter: blur(12px);
+            border-radius: 36px;
+            box-shadow: 0 30px 50px rgba(0,0,0,0.7);
+            padding: 32px 30px;
+            min-height: 720px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(255, 140, 200, 0.2);
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            user-select: none;
+            z-index: 10;
+            overflow: hidden;
+            cursor: grab;
+        }
+
+        .screen {
+            display: none;
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 8px;
+            pointer-events: all;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .screen::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .screen::-webkit-scrollbar-thumb {
+            background: rgba(200, 140, 255, 0.4);
+            border-radius: 3px;
+        }
+
+        .title-section {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .game-title {
+            font-size: 2.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffc8e0, #ff5a8c, #d88cff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .game-subtitle {
+            font-size: 1.3rem;
+            color: #e0d8ff;
+            letter-spacing: 3px;
+            font-weight: 300;
+        }
+
+        .intro-text {
+            text-align: center;
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: #f0e8ff;
+            margin-bottom: 30px;
+        }
+
+        .intro-text .question {
+            font-size: 1.5rem;
+            margin-top: 18px;
+            font-weight: 700;
+            color: #ff99c8;
+        }
+
+        .scenario-count {
+            text-align: center;
+            color: #e0d8ff;
+            background: rgba(100, 70, 160, 0.35);
+            padding: 12px 18px;
+            border-radius: 48px;
+            margin-bottom: 28px;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(233, 69, 96, 0.25);
+        }
+
+        .status-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px 10px;
+            background: rgba(50, 40, 80, 0.7);
+            padding: 18px 12px;
+            border-radius: 28px;
+            margin-bottom: 28px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(180, 140, 255, 0.2);
+        }
+
+        .status-item {
+            text-align: left;
+        }
+
+        .status-label {
+            display: block;
+            color: #e0d8ff;
+            font-size: 0.75rem;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-value {
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 700;
+            text-shadow: 0 0 8px rgba(255, 140, 200, 0.6);
+            display: inline-block;
+            margin-right: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-up { color: #8fffcb !important; transform: scale(1.15); }
+        .stat-down { color: #ff7a9c !important; transform: scale(0.9); }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: #3a2e58;
+            border-radius: 20px;
+            margin-top: 5px;
+        }
+
+        .progress-bar-fill {
+            height: 8px;
+            border-radius: 20px;
+            background: linear-gradient(90deg, #ff5a8c, #ffb38c);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .stage-value {
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .scene-card {
+            background: rgba(44, 34, 70, 0.85);
+            border-radius: 28px;
+            padding: 26px 24px;
+            margin-bottom: 26px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(200, 140, 255, 0.2);
+            text-align: center;
+        }
+
+        .scene-description {
+            font-size: 1.35rem;
+            color: #ffffff;
+            margin-bottom: 22px;
+            line-height: 1.5;
+            font-weight: 50;
+        }
+
+        .mother-line {
+            font-size: 1.15rem;
+            color: #ffd0e8;
+            font-style: italic;
+            padding: 16px 20px;
+            background: rgba(233, 69, 96, 0.15);
+            border-radius: 24px;
+            border-left: 5px solid #ff5a8c;
+            line-height: 1.5;
+            backdrop-filter: blur(4px);
+            text-align: left;
+        }
+
+        .choices-container {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .choice-btn {
+            background: rgba(66, 50, 100, 0.85);
+            border: 1.5px solid rgba(180, 140, 255, 0.3);
+            border-radius: 60px;
+            padding: 16px 22px;
+            font-size: 1.05rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.25s;
+            color: #f8f0ff;
+            font-weight: 50;
+            backdrop-filter: blur(5px);
+        }
+
+        .choice-btn:hover {
+            border-color: #ff8ab3;
+            background: rgba(233, 69, 96, 0.25);
+            transform: translateX(8px);
+            box-shadow: 0 6px 14 rgba(0,0,0,0.3);
+        }
+
+        .choice-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .feedback-container {
+            background: rgba(70, 50, 110, 0.6);
+            border-radius: 24px;
+            padding: 24px;
+            margin: 20px 0 10px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(200, 140, 255, 0.25);
+        }
+
+        .memory-text {
+            color: #f0e4ff;
+            font-size: 1.1rem;
+            margin-bottom: 18px;
+            padding-bottom: 16px;
+            border-bottom: 1px dashed #bfa8ff;
+        }
+
+        .stat-changes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-top: 12px;
+            font-size: 1.1rem;
+        }
+
+        .btn {
+            padding: 16px 36px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+            background: #4a3a70;
+            color: white;
+            border: 1px solid rgba(200, 140, 255, 0.3);
+            margin: 10px 6px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(145deg, #ff5a8c, #d84470);
+            border: none;
+            box-shadow: 0 12px 24px rgba(233, 69, 96, 0.35);
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 20px #ff5a8c;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .progress-indicator {
+            text-align: center;
+            margin-top: 22px;
+            color: #d0c0ff;
+        }
+
+        .ending-box {
+            text-align: center;
+            margin: 10px 0;
+            line-height: 1.8;
+        }
+
+        .ending-title {
+            font-size: 2.2rem;
+            color: #ff99c8;
+            margin-bottom: 20px;
+        }
+
+        .ending-stats {
+            background: rgba(50, 40, 80, 0.7);
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+
+        .ending-stat-item {
+            margin: 8px 0;
+            font-size: 1.1rem;
+            color: #f0e4ff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .bar-container {
+            flex: 1;
+            height: 12px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.05s linear;
+            width: 0%;
+        }
+
+        .bar-aff { background: #ff64b4; }
+        .bar-res { background: #64ffb4; }
+        .bar-fear { background: #ffb464; }
+        .bar-und { background: #64b4ff; }
+        .bar-brk { background: #d464ff; }
+
+        .ending-events {
+            background: rgba(60, 45, 90, 0.6);
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .ending-message {
+            font-size: 1.15rem;
+            color: #f3eaff;
+            padding: 20px;
+            line-height: 1.9;
+        }
+
+        .play-animation-btn {
+            background: linear-gradient(90deg, #a050ff, #ff64b4);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin: 20px auto;
+            display: block;
+            transition: 0.3s;
+            box-shadow: 0 0 15px rgba(160,80,255,0.4);
+        }
+
+        .play-animation-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(160,80,255,0.6);
+        }
+
+        .final-stat {
+            display: inline-block;
+            min-width: 40px;
+        }
+
+        .hidden { display: none !important; }
+
+        /* 新增：全屏飘落星星样式 */
+        .star-fall-wrap {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -2;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .star-item {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 6px #fff, 0 0 12px rgba(200,140,255,0.8);
+            opacity: 0;
+            animation: starDrop linear infinite;
+        }
+        @keyframes starDrop {
+            0% {
+                transform: translateY(-10px) scale(0.6);
+                opacity: 0;
+            }
+            15% {
+                opacity: 1;
+            }
+            85% {
+                opacity: 0.9;
+            }
+            100% {
+                transform: translateY(100vh) scale(1.2);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="pixel-background">
+        <div class="pixel-grid"></div>
+        <div class="pixel-glow"></div>
+    </div>
+    <div class="meteor-container" id="meteorContainer"></div>
+
+    <!-- 新增：飘落星星容器 -->
+    <div class="star-fall-wrap" id="starFallWrap"></div>
+
+    <div class="lang-switch">
+        <button id="langZh" class="lang-btn active">中文</button>
+        <button id="langEn" class="lang-btn">English</button>
+    </div>
+
+    <div class="game-container" id="dragWindow">
+        <div id="startScreen" class="screen active">
+            <div class="title-section">
+                <div class="game-title" id="gameTitle"></div>
+                <div class="game-subtitle" id="gameSubtitle"></div>
+            </div>
+            <div class="intro-text">
+                <p id="intro1"></p>
+                <p id="intro2"></p>
+                <p id="intro3"></p>
+                <p class="question" id="introQuestion"></p>
+            </div>
+            <div class="scenario-count" id="scenarioBadge"></div>
+            <div class="button-group">
+                <button class="btn btn-primary" id="startBtn"></button>
+            </div>
+        </div>
+
+        <div id="gameScreen" class="screen">
+            <div class="status-bar" id="statusBar"></div>
+            <div class="scene-card">
+                <div class="scene-description" id="sceneDesc"></div>
+                <div class="mother-line" id="motherLine"></div>
+            </div>
+            <div id="choicesContainer" class="choices-container"></div>
+            <div id="feedbackContainer" class="feedback-container hidden"></div>
+            <div class="progress-indicator">
+                <span id="progressText"></span>
+            </div>
+        </div>
+
+        <div id="endingScreen" class="screen">
+            <div class="ending-box">
+                <div class="ending-title" id="endingTitle"></div>
+                <button class="play-animation-btn" id="playAnimBtn">▶️ 播放一生数据变化</button>
+                <div class="ending-stats" id="endingStats"></div>
+                <div class="endingEvents" id="endingEvents"></div>
+                <div class="ending-message" id="endingMessage"></div>
+            </div>
+            <div class="button-group">
+                <a href="/" class="btn btn-primary">🔙 返回主界面</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const meteorColors = ["#ff4444","#ffdd44","#4488ff","#44dd88","#44ffff","#cc44ff"];
+        let currentColorIndex = 0;
+        let currentMeteorColor = meteorColors[0];
+        setInterval(() => {
+            currentColorIndex = (currentColorIndex + 1) % meteorColors.length;
+            currentMeteorColor = meteorColors[currentColorIndex];
+        }, 10000);
+
+        const meteorContainer = document.getElementById("meteorContainer");
+        setInterval(() => {
+            const meteor = document.createElement("div");
+            meteor.classList.add("meteor");
+            meteor.style.left = Math.random() * 100 + "vw";
+            meteor.style.top = Math.random() * 70 + "vh";
+            meteor.style.animationDuration = (Math.random() * 2 + 3) + "s";
+            meteor.style.color = currentMeteorColor;
+            meteorContainer.appendChild(meteor);
+            setTimeout(() => meteor.remove(), 5000);
+        }, 220);
+
+        // 完美拖动：任意空白处拖动 + 无跳动
+        const dragWindow = document.getElementById("dragWindow");
+        let isDragging = false;
+        let dragX = 0, dragY = 0;
+
+        dragWindow.addEventListener("mousedown", function(e) {
+            if (e.target.tagName === "BUTTON") return;
+            isDragging = true;
+
+            const rect = dragWindow.getBoundingClientRect();
+            dragX = e.clientX - rect.left;
+            dragY = e.clientY - rect.top;
+
+            dragWindow.style.transform = "none";
+            dragWindow.style.left = rect.left + "px";
+            dragWindow.style.top = rect.top + "px";
+            dragWindow.style.cursor = "grabbing";
+
+            e.preventDefault();
+            e.stopPropagation();
+        });
+
+        document.addEventListener("mousemove", function(e) {
+            if (!isDragging) return;
+            dragWindow.style.left = e.clientX - dragX + "px";
+            dragWindow.style.top = e.clientY - dragY + "px";
+            e.preventDefault();
+        });
+
+        document.addEventListener("mouseup", function() {
+            isDragging = false;
+            dragWindow.style.cursor = "grab";
+        });
+
+        document.addEventListener("mouseleave", function() {
+            isDragging = false;
+        });
+
+        // 获取URL里的姓名
+        function getQueryParam(key) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(key) || "";
+        }
+        const userName = getQueryParam("name");
+
+        (function(){
+    "use strict";
+    const i18n = {
+        zh: {
+            gameTitle: "🌟 重生之成为孩子",
+            gameSubtitle: "",
+            intro1: "你重生了。",
+            intro2: "",
+            intro3: "每一次选择，都在改写你与她的命运。",
+            introQuestion: "",
+            scenarioBadge: "",
+            startBtn: "🎮 开启轮回",
+            restartBtn: "🔄 重写命运",
+            stageLabel: "📅 人生阶段",
+            affLabel: "❤️ 亲情亲密度",
+            resLabel: "💪 家庭尊重",
+            fearLabel: "😨 敬畏距离",
+            undLabel: "🧠 互相理解",
+            brkLabel: "🔓 心结突破",
+            motherPrefix: "妈妈：",
+            progress: "场景",
+            memoryEtch: "这段记忆，烙印一生",
+            stages: {childhood: "童年孩童",adolescence: "青春叛逆",young_adult: "离家青年",adulthood: "成熟成年"},
+            endings: {title: "✨ 这一生，圆满落幕",statsTitle: "📊 最终关系数据",eventsTitle: "📌 本轮关键事件",message: "这一生，你用温柔理解了母亲的爱。"}
+        },
+        en: {
+            gameTitle: "🌟 Reborn as Her Child",
+            gameSubtitle: "",
+            intro1: "You have been reborn.",
+            intro2: "",
+            intro3: "Every choice shapes your destiny with her.",
+            introQuestion: "",
+            scenarioBadge: "",
+            startBtn: "🎮 Begin Journey",
+            restartBtn: "🔄 Restart",
+            stageLabel: "📅 Life Stage",
+            affLabel: "❤️ Affection",
+            resLabel: "💪 Respect",
+            fearLabel: "😨 Fear",
+            undLabel: "🧠 Understanding",
+            brkLabel: "🔓 Breakthrough",
+            motherPrefix: "Mom: ",
+            progress: "Scene",
+            memoryEtch: "This memory shapes your whole life",
+            stages: {childhood: "Childhood",adolescence: "Adolescence",young_adult: "Young Adult",adulthood: "Adulthood"},
+            endings: {title: "✨ Life Completed",statsTitle: "📊 Final Stats",eventsTitle: "📌 Key Choices",message: "In this life, you understand each other."}
+        }
+    };
+
+    const scenarios = {{ scenarios | tojson | safe }};
+    let currentLang = "zh";
+    let state = {affection:30, respect:40, fear:60, understanding:20, breakthrough:0, stage:"childhood", progress:0};
+    let usedScenes = {childhood: [], adolescence: [], young_adult: [], adulthood: []};
+    let currentScene = null;
+    let eventHistory = [];
+    let initialState = { affection: 30, respect: 40, fear: 60, understanding: 20, breakthrough: 0 };
+
+    function txt(key) { return i18n[currentLang][key]; }
+
+    function renderTexts() {
+        document.getElementById("gameTitle").innerText = txt("gameTitle");
+        document.getElementById("gameSubtitle").innerText = txt("gameSubtitle");
+        document.getElementById("intro1").innerText = txt("intro1");
+        document.getElementById("intro2").innerText = txt("intro2");
+        document.getElementById("intro3").innerText = txt("intro3");
+        document.getElementById("introQuestion").innerText = txt("introQuestion");
+        document.getElementById("startBtn").innerText = txt("startBtn");
+        document.getElementById("endingTitle").innerText = txt("endings").title;
+    }
+
+    function renderStatus() {
+        const t = i18n[currentLang];
+        document.getElementById("statusBar").innerHTML = `
+            <div class="status-item"><div class="status-label">${t.stageLabel}</div><span class="stage-value">${t.stages[state.stage]}</span></div>
+            <div class="status-item"><div class="status-label">${t.affLabel}</div><span class="status-value">${state.affection}</span><div class="progress-bar-container"><div class="progress-bar-fill" style="width:${Math.min(100, state.affection * 0.5)}%"></div></div></div>
+            <div class="status-item"><div class="status-label">${t.resLabel}</div><span class="status-value">${state.respect}</span><div class="progress-bar-container"><div class="progress-bar-fill" style="width:${state.respect}%"></div></div></div>
+            <div class="status-item"><div class="status-label">${t.fearLabel}</div><span class="status-value">${state.fear}</span><div class="progress-bar-container"><div class="progress-bar-fill" style="width:${state.fear}%"></div></div></div>
+            <div class="status-item"><div class="status-label">${t.undLabel}</div><span class="status-value">${state.understanding}</span><div class="progress-bar-container"><div class="progress-bar-fill" style="width:${state.understanding}%"></div></div></div>
+            <div class="status-item"><div class="status-label">${t.brkLabel}</div><span class="status-value">${state.breakthrough}</span><div class="progress-bar-container"><div class="progress-bar-fill" style="width:${state.breakthrough * 10}%"></div></div></div>
+        `;
+        document.getElementById("progressText").innerText = `${state.progress} / 4 ${txt("progress")}`;
+    }
+
+    function renderScene() {
+        if (!currentScene) return;
+        document.getElementById("sceneDesc").innerText = currentScene[currentLang].desc;
+        document.getElementById("motherLine").innerText = txt("motherPrefix") + (currentScene[currentLang].mother || "");
+        const cont = document.getElementById("choicesContainer");
+        cont.innerHTML = "";
+        currentScene[currentLang].choices.forEach((ch,i) => {
+            const b = document.createElement("button");
+            b.className = "choice-btn";
+            b.innerText = ch.text;
+            b.onclick = () => choose(i);
+            cont.appendChild(b);
+        });
+        document.getElementById("feedbackContainer").classList.add("hidden");
+    }
+
+    function choose(i) {
+        const eff = currentScene[currentLang].choices[i].eff;
+        for(let k in eff) state[k] = Math.max(0, Math.min(k==='affection'?200:100, state[k]+eff[k]));
+        eventHistory.push(`【${i18n[currentLang].stages[state.stage]}】${currentScene[currentLang].choices[i].text}`);
+        usedScenes[state.stage].push(currentScene);
+        next();
+    }
+
+    function next() {
+        state.progress++;
+        if (state.progress >=4) {
+            state.progress = 0;
+            const stages = ["childhood","adolescence","young_adult","adulthood"];
+            const idx = stages.indexOf(state.stage);
+            if (idx+1 < stages.length) state.stage = stages[idx+1]; else { showEnd(); return; }
+        }
+        loadScene(); renderStatus();
+    }
+
+    function loadScene() {
+        const all = scenarios.filter(s => s.stage.trim() === state.stage.trim());
+        let available = all.filter(s=>!usedScenes[state.stage].includes(s));
+        if(available.length===0){ usedScenes[state.stage] = []; available = all; }
+        currentScene = available[Math.floor(Math.random() * available.length)];
+        renderScene();
+    }
+
+    // ======================
+    // 🔥 这里加了自动保存成绩
+    // ======================
+    function showEnd() {
+        document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+        document.getElementById("endingScreen").classList.add("active");
+        const t = i18n[currentLang];
+        document.getElementById("endingStats").innerHTML = `
+            <h3>${t.endings.statsTitle}</h3>
+            <div class="ending-stat-item">${t.affLabel}：<span class="final-stat" id="final_aff">${state.affection}</span><div class="bar-container"><div class="bar-fill bar-aff" id="bar_aff" style="width:${Math.min(100, initialState.affection * 0.5)}%"></div></div></div>
+            <div class="ending-stat-item">${t.resLabel}：<span class="final-stat" id="final_res">${state.respect}</span><div class="bar-container"><div class="bar-fill bar-res" id="bar_res" style="width:${initialState.respect}%"></div></div></div>
+            <div class="ending-stat-item">${t.fearLabel}：<span class="final-stat" id="final_fear">${state.fear}</span><div class="bar-container"><div class="bar-fill bar-fear" id="bar_fear" style="width:${initialState.fear}%"></div></div></div>
+            <div class="ending-stat-item">${t.undLabel}：<span class="final-stat" id="final_und">${state.understanding}</span><div class="bar-container"><div class="bar-fill bar-und" id="bar_und" style="width:${initialState.understanding}%"></div></div></div>
+            <div class="ending-stat-item">${t.brkLabel}：<span class="final-stat" id="final_brk">${state.breakthrough}</span><div class="bar-container"><div class="bar-fill bar-brk" id="bar_brk" style="width:${initialState.breakthrough * 10}%"></div></div></div>
+        `;
+        document.getElementById("endingEvents").innerHTML = `<h3>${t.endings.eventsTitle}</h3><ul>${eventHistory.map(e=>`<li>${e}</li>`).join('')}</ul>`;
+        document.getElementById("endingMessage").innerText = t.endings.message;
+
+        // 🔥 自动保存成绩到 rank.txt
+        if (userName) {
+            fetch(`/save-score?name=${encodeURIComponent(userName)}&affection=${state.affection}&respect=${state.respect}&fear=${state.fear}&understanding=${state.understanding}&breakthrough=${state.breakthrough}`)
+                .catch(err => console.log("保存成绩失败", err));
+        }
+    }
+
+    function start() {
+        state = {affection:30, respect:40, fear:60, understanding:20, breakthrough:0, stage:"childhood", progress:0};
+        usedScenes = {childhood:[],adolescence:[],young_adult:[],adulthood:[]}; eventHistory = []; initialState = { ...state };
+        document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+        document.getElementById("gameScreen").classList.add("active"); loadScene(); renderStatus();
+    }
+
+    function setLang(lang) {
+        currentLang = lang;
+        document.getElementById("langZh").classList.toggle("active",lang==="zh");
+        document.getElementById("langEn").classList.toggle("active",lang==="en");
+        renderTexts(); renderStatus(); if(currentScene) renderScene();
+    }
+
+    function animateValueAndBar(statId, barId, start, end, maxPercent, duration) {
+        let obj = document.getElementById(statId), bar = document.getElementById(barId), startTimestamp = null;
+        const step = (timestamp) => {
+            if (!startTimestamp) startTimestamp = timestamp;
+            const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+            const val = Math.floor(progress * (end - start) + start);
+            obj.innerHTML = val; bar.style.width = (val * maxPercent) + "%";
+            if (progress < 1) window.requestAnimationFrame(step);
+        };
+        window.requestAnimationFrame(step);
+    }
+
+    document.getElementById("playAnimBtn").addEventListener("click", () => {
+        animateValueAndBar("final_aff", "bar_aff", initialState.affection, state.affection, 0.5, 1600);
+        setTimeout(() => animateValueAndBar("final_res", "bar_res", initialState.respect, state.respect, 1, 1600), 300);
+        setTimeout(() => animateValueAndBar("final_fear", "bar_fear", initialState.fear, state.fear, 1, 1600), 600);
+        setTimeout(() => animateValueAndBar("final_und", "bar_und", initialState.understanding, state.understanding, 1, 1600), 900);
+        setTimeout(() => animateValueAndBar("final_brk", "bar_brk", initialState.breakthrough, state.breakthrough, 10, 1600), 1200);
+    });
+
+    window.onload = function(){
+        renderTexts(); renderStatus();
+        document.getElementById("startBtn").onclick = start;
+        document.getElementById("langZh").onclick = ()=>setLang("zh");
+        document.getElementById("langEn").onclick = ()=>setLang("en");
+    }
+})();
+
+// 新增：自动生成全屏飘落星星
+(function createFallStar(){
+  const wrap = document.getElementById('starFallWrap');
+  const starCount = 80;
+
+  for(let i = 0; i < starCount; i++){
+    const star = document.createElement('div');
+    star.classList.add('star-item');
+
+    const size = Math.random() * 3 + 1;
+    const left = Math.random() * 100;
+    const dur = Math.random() * 12 + 6;
+    const delay = Math.random() * 10;
+
+    star.style.width = size + 'px';
+    star.style.height = size + 'px';
+    star.style.left = left + 'vw';
+    star.style.animationDuration = dur + 's';
+    star.style.animationDelay = delay + 's';
+
+    wrap.appendChild(star);
+  }
+})();
+    </script>
+</body>
+</html>
